@@ -16,7 +16,7 @@ public abstract class Yakit implements StokTakip, Comparable<Yakit> {
     // kapasite bilgisiyle yakıt oluşturur
     protected Yakit(char yakitKodu, double fiyat, double stok, double kapasite) {
         if (yakitKodu < 'A' || yakitKodu > 'Z') {
-            throw new GecersizKayitException("Yakıt kodu büyük harf olmalıdır.");
+            throw new GecersizKayit("Yakıt kodu büyük harf olmalıdır.");
         }
 
         this.yakitKodu = yakitKodu;
@@ -44,7 +44,7 @@ public abstract class Yakit implements StokTakip, Comparable<Yakit> {
     // depo kapasitesini ayarlar
     public final void setDepoKapasitesi(double kapasite) {
         if (!Double.isFinite(kapasite) || kapasite <= 0 || kapasite < stokLitresi) {
-            throw new GecersizKayitException("Depo kapasitesi pozitif olmalı ve stoktan az olamaz.");
+            throw new GecersizKayit("Depo kapasitesi pozitif olmalı ve stoktan az olamaz.");
         }
         depoKapasitesi = kapasite;
     }
@@ -57,7 +57,7 @@ public abstract class Yakit implements StokTakip, Comparable<Yakit> {
     // litre fiyatını ayarlar
     public final void setLitreFiyati(double fiyat) {
         if (!Double.isFinite(fiyat) || fiyat <= 0 || fiyat > 10000) {
-            throw new GecersizKayitException("Fiyat 0 ile 10000 TL arasında olmalı.");
+            throw new GecersizKayit("Fiyat 0 ile 10000 TL arasında olmalı.");
         }
         litreFiyati = fiyat;
     }
@@ -71,10 +71,10 @@ public abstract class Yakit implements StokTakip, Comparable<Yakit> {
     // stok miktarını ayarlar
     public final void setStokLitresi(double stok) {
         if (!Double.isFinite(stok) || stok < 0) {
-            throw new GecersizKayitException("Stok negatif veya geçersiz olamaz.");
+            throw new GecersizKayit("Stok negatif veya geçersiz olamaz.");
         }
         if (stok > depoKapasitesi && depoKapasitesi > 0) {
-            throw new GecersizKayitException("Stok depo kapasitesini aşamaz.");
+            throw new GecersizKayit("Stok depo kapasitesini aşamaz.");
         }
         stokLitresi = stok;
     }
@@ -83,7 +83,7 @@ public abstract class Yakit implements StokTakip, Comparable<Yakit> {
     @Override
     public void stokDus(double litre) {
         if (!Double.isFinite(litre) || litre <= 0 || litre > stokLitresi) {
-            throw new GecersizKayitException("Stoktan düşülecek miktar geçersiz.");
+            throw new GecersizKayit("Stoktan düşülecek miktar geçersiz.");
         }
         stokLitresi -= litre;
     }
@@ -92,10 +92,10 @@ public abstract class Yakit implements StokTakip, Comparable<Yakit> {
     @Override
     public void stokEkle(double litre) {
         if (!Double.isFinite(litre) || litre <= 0) {
-            throw new GecersizKayitException("Eklenecek miktar pozitif olmalı.");
+            throw new GecersizKayit("Eklenecek miktar pozitif olmalı.");
         }
         if (stokLitresi + litre > depoKapasitesi) {
-            throw new GecersizKayitException("Depo kapasitesi aşılıyor.");
+            throw new GecersizKayit("Depo kapasitesi aşılıyor.");
         }
         stokLitresi += litre;
     }
