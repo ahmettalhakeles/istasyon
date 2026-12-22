@@ -3,6 +3,8 @@ import istasyon.yakitlar.Benzin;
 import istasyon.yakitlar.Dizel;
 import istasyon.yakitlar.Lpg;
 import istasyon.yakitlar.Yakit;
+import istasyon.uyeislemleri.UyeHesabi;
+import istasyon.uyeislemleri.YakitKarti;
 import java.io.*;
 import java.util.*;
 
@@ -11,68 +13,92 @@ public final class IstasyonMerkezi {
     private static final String VERI_DOSYASI = "data/istasyon.txt";
     private static final String ORNEK_DOSYA = "src/istasyon/dosya/istasyon-ornek.txt";
     private static IstasyonMerkezi instance;
-    private final Map<String, Yakit> yakitlar = new LinkedHashMap<>();
 
+    private final Map<String, Yakit> yakitlar = new LinkedHashMap<>();
+    private final Map<String, UyeHesabi> uyeler = new HashMap<>();
+    private final Set<YakitKarti> kartlar = new HashSet<>();
     private IstasyonMerkezi() {
-        dosyayiYukle();
-    }
+        dosyayiYukle();}
+
     // tek bir istasyon nesnesi olusturuyoruz
     public static synchronized IstasyonMerkezi getInstance() {
         if (instance == null) {
             instance = new IstasyonMerkezi();}
-        return instance;
-    }
-    // dosyadan yakit bilgilerini okuyoruz
+        return instance;}
+
+    // dosyadaki bilgileri okuyoruz
     private void dosyayiYukle() {
         File veriDosyasi = new File(VERI_DOSYASI);
+
         if (!veriDosyasi.exists()) {
-            ornekDosyadanKopyala(veriDosyasi);
-        }
+            ornekDosyadanKopyala(veriDosyasi);}
+
         try (Scanner okuyucu = new Scanner(veriDosyasi)) {
             while (okuyucu.hasNextLine()) {
                 String satir = okuyucu.nextLine();
+
                 if (!satir.isBlank()) {
                     kaydiOku(satir.split("\\|", -1));}
             }
-        }
-        catch (FileNotFoundException hata) {
+        } catch (FileNotFoundException hata) {
             throw new IllegalStateException("Veri dosyasi okunamadi", hata);}
+
         if (yakitlar.isEmpty()) {
             throw new IllegalStateException("Dosyada yakit kaydi yok");}
     }
-    // dosya yoksa ornek dosyadan kopyaliyoruz
+
     private void ornekDosyadanKopyala(File veriDosyasi) {
         File klasor = veriDosyasi.getParentFile();
 
         if (!klasor.exists() && !klasor.mkdirs()) {
             throw new IllegalStateException("Klasor olusturulamadi");}
+
         try (Scanner okuyucu = new Scanner(new File(ORNEK_DOSYA));
              BufferedWriter yazici = new BufferedWriter(new FileWriter(veriDosyasi))) {
-
             while (okuyucu.hasNextLine()) {
                 yazici.write(okuyucu.nextLine());
-                yazici.newLine();}}
-        catch (IOException hata) {
-            throw new IllegalStateException("Dosya kopyalanamadi", hata);
-        }
+                yazici.newLine();}
+        } catch (IOException hata) {
+            throw new IllegalStateException("Dosya kopyalanamadi", hata);}
     }
+
+    // kaydin turune gore ilgili metodu cagiriyoruz
     private void kaydiOku(String[] alanlar) {
         if (alanlar[0].equals("YAKIT")) {
-            yakitKaydiniOku(alanlar);}
-        else {
+            yakitKaydiniOku(alanlar);
+        } else if (alanlar[0].equals("UYE")) {
+            uyeKaydiniOku(alanlar);
+        } else {
             throw new IllegalArgumentException("Gecersiz kayit turu");}
     }
-    // yakit bilgilerini ayri ayri aliyoruz
+
     private void yakitKaydiniOku(String[] alanlar) {
         if (alanlar.length != 5) {
-            throw new IllegalArgumentException("Eksik yakit bilgisi");
-        }
+            throw new IllegalArgumentException("Eksik yakit bilgisi");}
         String tur = alanlar[1];
         double fiyat = Double.parseDouble(alanlar[2]);
         double stok = Double.parseDouble(alanlar[3]);
         double kapasite = Double.parseDouble(alanlar[4]);
         yakitlar.put(tur, yakitOlustur(tur, fiyat, stok, kapasite));
     }
+    // dosyadaki uye ve kart bilgilerini aliyoruz
+    private void uyeKaydiniOku(String[] alanlar) {
+        if (alanlar.length != 7) {
+            throw new IllegalArgumentException("Eksik uye bilgisi");}
+
+        String uyeNo = alanlar[1];
+        String adSoyad = alanlar[2] + " " + alanlar[3];
+        String telefon = alanlar[4];
+        double bakiye = Double.parseDouble(alanlar[5]);
+        String parola = alanlar[6];
+
+        UyeHesabi uye = new UyeHesabi(uyeNo, adSoyad, telefon, parola);
+        YakitKarti kart = new YakitKarti(uyeNo, bakiye);
+
+        uyeler.put(uyeNo, uye);
+        kartlar.add(kart);
+    }
+
     private Yakit yakitOlustur(String tur, double fiyat, double stok, double kapasite) {
         switch (tur) {
             case "BENZIN":
@@ -82,20 +108,119 @@ public final class IstasyonMerkezi {
             case "LPG":
                 return new Lpg(fiyat, stok, kapasite);
             default:
-                throw new IllegalArgumentException("Gecersiz yakit turu");}
+                throw new IllegalArgumentException("Gecersiz yakit turu");
+        }
     }
-    // yakit bilgilerini dosyaya yaziyoruz
+
+    // yakit ve uye bilgilerini dosyaya yaziyoruz
     private void kaydet() {
         try (BufferedWriter yazici = new BufferedWriter(new FileWriter(VERI_DOSYASI))) {
+
             for (Yakit yakit : yakitlar.values()) {
                 yazici.write("YAKIT|" + yakit.kayitTuru()
                         + "|" + yakit.getLitreFiyati()
                         + "|" + yakit.getStokLitresi()
                         + "|" + yakit.getDepoKapasitesi());
-                yazici.newLine();
+                yazici.newLine();}
+
+            for (UyeHesabi uye : uyeler.values()) {
+                YakitKarti kart = kartBul(uye.getKullaniciNo());
+                String[] adSoyad = uye.getAdSoyad().split(" ", 2);
+
+                yazici.write("UYE|" + uye.getKullaniciNo()
+                        + "|" + alan(adSoyad[0])
+                        + "|" + alan(adSoyad.length > 1 ? adSoyad[1] : "")
+                        + "|" + alan(uye.getTelefon())
+                        + "|" + kart.getBakiye()
+                        + "|" + alan(uye.parolaGetir()));
+
+                yazici.newLine();}
+        } catch (IOException hata) {
+            throw new IllegalStateException("Veriler kaydedilemedi", hata);}
+    }
+
+    // dosyanin kayit duzeninin bozulmasini engelliyoruz
+    private String alan(String deger) {
+        if (deger.contains("|") || deger.contains("\n") || deger.contains("\r")) {
+            throw new IllegalArgumentException("Gecersiz karakter kullanildi");
+        }
+        return deger;
+    }
+
+    public String istasyonAdi() {
+        return ISTASYON_ADI;}
+    public YakitKarti kartBul(String kartNo) {
+        for (YakitKarti kart : kartlar) {
+            if (kart.getKartNo().equals(kartNo)) {
+                return kart;
             }
         }
-        catch (IOException hata) {
-            throw new IllegalStateException("Veriler kaydedilemedi", hata);}
+        return null;}
+
+    // telefon ve sifre dogru mu kontrol ediyoruz
+    public UyeHesabi uyeDogrula(String telefon, String parola) {
+        if (telefon == null) {
+            return null;}
+
+        for (UyeHesabi uye : uyeler.values()) {
+            if (uye.getTelefon().equals(telefon.trim()) && uye.parolaDogruMu(parola)) {
+                return uye;}
+        }
+        return null;}
+
+    // yeni uye ve ona ait kart olusturuyoruz
+    public UyeHesabi yeniUyeOlustur(String ad, String soyad, String telefon, String parola) {
+        ad = alan(ad.trim());
+        soyad = alan(soyad.trim());
+        telefon = alan(telefon.trim());
+        parola = alan(parola);
+
+        if (ad.isEmpty() || soyad.isEmpty() || telefon.isEmpty()) {
+            throw new IllegalArgumentException("Bilgiler bos birakilamaz");}
+
+        if (parola.length() < 4) {
+            throw new IllegalArgumentException("Sifre en az 4 karakter olmali");}
+
+        for (UyeHesabi uye : uyeler.values()) {
+            if (uye.getTelefon().equals(telefon)) {
+                throw new IllegalArgumentException("Bu telefon numarasi zaten kayitli");}
+        }
+
+        String uyeNo = yeniUyeNumarasi();
+        UyeHesabi uye = new UyeHesabi(uyeNo, ad + " " + soyad, telefon, parola);
+
+        uyeler.put(uyeNo, uye);
+        kartlar.add(new YakitKarti(uyeNo, 0));
+
+        kaydet();
+        return uye;}
+
+    // her yeni uyeye farkli numara veriyoruz
+    private String yeniUyeNumarasi() {
+        long enBuyukNo = 1000;
+        for (String uyeNo : uyeler.keySet()) {
+            try {
+                enBuyukNo = Math.max(enBuyukNo, Long.parseLong(uyeNo));}
+            catch (NumberFormatException hata) {
+                // sayi olmayan eski uye numaralarini atliyoruz
+            }
+        }
+        return String.valueOf(enBuyukNo + 1);}
+
+    public YakitKarti uyeKartiGetir(UyeHesabi uye) {
+        if (uye == null) {
+            return null;
+        }
+        return kartBul(uye.getKullaniciNo());}
+
+    // kartin bakiyesini arttirip dosyaya kaydediyoruz
+    public void bakiyeYukle(String kartNo, double tutar) {
+        YakitKarti kart = kartBul(kartNo);
+        if (kart == null) {
+            throw new IllegalArgumentException("Kart bulunamadi");}
+        if (!Double.isFinite(tutar) || tutar <= 0 || tutar > 10000) {
+            throw new IllegalArgumentException("Gecersiz yukleme tutari");}
+        kart.bakiyeYukle(tutar);
+        kaydet();
     }
 }

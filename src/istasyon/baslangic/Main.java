@@ -1,7 +1,7 @@
-package akaryakitistasyonu.app;
+package istasyon.baslangic;
 
-import akaryakitistasyonu.dosyaokuyaz.IstasyonMerkezi;
-import akaryakitistasyonu.arayuz.KonsolArayuzu;
+import istasyon.dosyaokuyaz.IstasyonMerkezi;
+import istasyon.arayuz.KonsolArayuzu;
 
 /** Programin giris sinifidir ve konsol arayuzunu baslatir. */
 public final class Main {
