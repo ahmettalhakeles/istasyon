@@ -2,6 +2,7 @@ package istasyon.yakitlar;
 
 import istasyon.hatalar.GecersizKayit;
 
+// Yakıt türlerinin ortak bilgilerini tutar
 public abstract class Yakit implements StokTakip, Comparable<Yakit> {
     private final char yakitKodu;
     private double litreFiyati;
@@ -43,6 +44,12 @@ public abstract class Yakit implements StokTakip, Comparable<Yakit> {
 
     // depo kapasitesini ayarlar
     public final void setDepoKapasitesi(double kapasite) {
+        setDepoKapasitesi(Double.valueOf(kapasite));
+    }
+
+    // Boş kapasite değeri kabul etmez
+    public final void setDepoKapasitesi(Double kapasite) {
+        if (kapasite == null) throw new GecersizKayit("Değer boş olamaz");
         if (!Double.isFinite(kapasite) || kapasite <= 0 || kapasite < stokLitresi) {
             throw new GecersizKayit("Depo kapasitesi pozitif olmalı ve stoktan az olamaz.");
         }
@@ -56,6 +63,12 @@ public abstract class Yakit implements StokTakip, Comparable<Yakit> {
 
     // litre fiyatını ayarlar
     public final void setLitreFiyati(double fiyat) {
+        setLitreFiyati(Double.valueOf(fiyat));
+    }
+
+    // Boş fiyat değerini reddeder
+    public final void setLitreFiyati(Double fiyat) {
+        if (fiyat == null) throw new GecersizKayit("Değer boş olamaz");
         if (!Double.isFinite(fiyat) || fiyat <= 0 || fiyat > 10000) {
             throw new GecersizKayit("Fiyat 0 ile 10000 TL arasında olmalı.");
         }
@@ -70,6 +83,12 @@ public abstract class Yakit implements StokTakip, Comparable<Yakit> {
 
     // stok miktarını ayarlar
     public final void setStokLitresi(double stok) {
+        setStokLitresi(Double.valueOf(stok));
+    }
+
+    // Stok değerini kapasiteye göre kontrol eder
+    public final void setStokLitresi(Double stok) {
+        if (stok == null) throw new GecersizKayit("Değer boş olamaz");
         if (!Double.isFinite(stok) || stok < 0) {
             throw new GecersizKayit("Stok negatif veya geçersiz olamaz.");
         }

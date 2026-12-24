@@ -1,5 +1,6 @@
 package istasyon.uyeislemleri;
 
+// Kartla ödeme ve bakiye işlemlerini tanımlar
 public interface Odenebilir {
     // bakiye ile ödeme yapar
     boolean odemeYap(double tutar);

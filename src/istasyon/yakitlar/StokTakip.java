@@ -1,7 +1,7 @@
 package istasyon.yakitlar;
 
+// Stok işlemlerini tanımlar
 public interface StokTakip {
-
     // mevcut stok miktarını verir
     double getStokLitresi();
 

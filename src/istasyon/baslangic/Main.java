@@ -3,11 +3,11 @@ package istasyon.baslangic;
 import istasyon.dosyaokuyaz.IstasyonMerkezi;
 import istasyon.arayuz.KonsolArayuzu;
 
-/** Programin giris sinifidir ve konsol arayuzunu baslatir. */
+// Programin giris sinifidir ve konsol arayuzunu baslatir
 public final class Main {
-    /** Giris sinifinin nesne olarak kurulmasini engeller. */
+    // Giris sinifinin nesne olarak kurulmasini engeller
     private Main() { }
-    /** Istasyon uygulamasini calistirir. */
+    // Istasyon uygulamasini calistirir
     public static void main(String[] args) {
         try {
             IstasyonMerkezi merkez = IstasyonMerkezi.getInstance();

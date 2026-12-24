@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
+// Para ve yakıt miktarlarını gösterime hazırlar
 public final class Formatlayici {
     public static final String PARA_BIRIMI = "TL";
     private static final String TARIH_FORMATI = "EEE MMM dd HH:mm:ss yyyy";

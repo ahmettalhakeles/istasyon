@@ -4,6 +4,7 @@ import istasyon.dosya.Formatlayici;
 import istasyon.hatalar.GecersizKayit;
 import java.util.Date;
 
+// Satış ve yükleme kayıtlarının ortak bilgilerini tutar
 public abstract class Islem implements Comparable<Islem> {
     private final String islemNo;
     private final Date tarih;

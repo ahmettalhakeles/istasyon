@@ -1,32 +1,19 @@
 package istasyon.yakitlar;
 
+// Benzin için fiyat ve stok bilgilerini tutar
 public class Benzin extends SiviYakit {
-
     // benzin oluşturur
-    public Benzin(double fiyat, double stok) {
-        super('B', fiyat, stok);
-    }
+    public Benzin(double fiyat, double stok) { super('B', fiyat, stok); }
 
     // kapasite bilgisiyle benzin oluşturur
-    public Benzin(double fiyat, double stok, double kapasite) {
-        super('B', fiyat, stok, kapasite);
-    }
+    public Benzin(double fiyat, double stok, double kapasite) { super('B', fiyat, stok, kapasite); }
 
     // yakıt adını verir
-    @Override
-    public String urunAdi() {
-        return "Benzin";
-    }
+    @Override public String urunAdi() { return "Benzin"; }
 
     // kayıt türünü verir
-    @Override
-    public String kayitTuru() {
-        return "BENZIN";
-    }
+    @Override public String kayitTuru() { return "BENZIN"; }
 
     // benzin bilgisini gösterir
-    @Override
-    public String toString() {
-        return super.toString() + " [kurşunsuz]";
-    }
+    @Override public String toString() { return super.toString() + " [kurşunsuz]"; }
 }

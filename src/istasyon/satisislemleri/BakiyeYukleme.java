@@ -4,6 +4,7 @@ import java.util.Date;
 
 import istasyon.hatalar.GecersizKayit;
 
+// Karta yüklenen bakiyeyi tutar
 public class BakiyeYukleme extends Islem {
     private final String kartNo;
 
@@ -33,6 +34,7 @@ public class BakiyeYukleme extends Islem {
         return "Kart " + kartNo;
     }
 
+    // Yüklemeyi ortak işlem bilgileriyle gösterir
     @Override
     public String toString() {
         return super.toString();

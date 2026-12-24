@@ -3,33 +3,30 @@ package istasyon.uyeislemleri;
 import istasyon.hatalar.GecersizKayit;
 import istasyon.hatalar.YetersizBakiye;
 
+// Üyenin kartını ve bakiyesini tutar
 public class YakitKarti implements Odenebilir {
-    private String kartNo;
+    private final String kartNo;
     private double bakiye;
     private final String uyeNo;
     private boolean aktif;
 
+    // Üye numarasını kart numarası olarak kullanır
     public YakitKarti(String kartNo, double bakiye) {
         this(kartNo, kartNo, bakiye);
     }
 
     // kartı ve bakiyeyi oluşturur
     public YakitKarti(String kartNo, String uyeNo, double bakiye) {
-        setKartNo(kartNo);
+        if (kartNo == null || kartNo.isBlank()) {
+            throw new GecersizKayit("Kart numarası boş olamaz");
+        }
+        this.kartNo = kartNo.trim();
         if (uyeNo == null || uyeNo.isBlank()) {
             throw new GecersizKayit("Kart sahibi numarası boş olamaz.");
         }
         this.uyeNo = uyeNo;
         this.aktif = true;
         setBakiye(bakiye);
-    }
-
-    // kart numarasını ayarlar
-    public final void setKartNo(String kartNo) {
-        if (kartNo == null || kartNo.trim().isEmpty()) {
-            throw new GecersizKayit("Kart numarası boş olamaz.");
-        }
-        this.kartNo = kartNo.trim();
     }
 
     // kart numarasını verir
@@ -54,10 +51,16 @@ public class YakitKarti implements Odenebilir {
 
     // bakiyeyi ayarlar
     public final void setBakiye(double bakiye) {
-        if (!Double.isFinite(bakiye) || bakiye < 0) {
+        setBakiye(Double.valueOf(bakiye));
+    }
+
+    // Boş ve negatif bakiye değerlerini reddeder
+    public final void setBakiye(Double bakiye) {
+        if (bakiye == null) throw new GecersizKayit("Bakiye boş olamaz");
+        if (!Double.isFinite(bakiye) || bakiye < 0 || bakiye > 1_000_000_000_000.0) {
             throw new GecersizKayit("Bakiye negatif veya geçersiz olamaz.");
         }
-        this.bakiye = bakiye;
+        this.bakiye = kurusaYuvarla(bakiye);
     }
 
     // bakiyeyi verir
@@ -71,10 +74,14 @@ public class YakitKarti implements Odenebilir {
         if (!aktif) {
             throw new GecersizKayit("Pasif kartla ödeme yapılamaz.");
         }
-        if (!Double.isFinite(tutar) || tutar <= 0 || bakiye < tutar) {
+        if (!Double.isFinite(tutar) || tutar <= 0 || tutar > 1_000_000_000_000.0) {
+            throw new GecersizKayit("Ödeme tutarı geçersiz");
+        }
+        double odeme = kurusaYuvarla(tutar);
+        if (odeme <= 0 || bakiye < odeme) {
             throw new YetersizBakiye("Kart bakiyesi yetersiz.");
         }
-        bakiye -= tutar;
+        setBakiye(bakiye - odeme);
         return true;
     }
 
@@ -90,10 +97,17 @@ public class YakitKarti implements Odenebilir {
         if (!aktif) {
             throw new GecersizKayit("Pasif karta bakiye yüklenemez.");
         }
-        if (!Double.isFinite(tutar) || tutar <= 0) {
+        if (!Double.isFinite(tutar) || tutar <= 0 || tutar > 1_000_000_000_000.0) {
             throw new GecersizKayit("Yükleme tutarı pozitif olmalı.");
         }
-        bakiye += tutar;
+        double yukleme = kurusaYuvarla(tutar);
+        if (yukleme <= 0) throw new GecersizKayit("Yükleme tutarı en az bir kuruş olmalı");
+        setBakiye(bakiye + yukleme);
+    }
+
+    // Para değerini en yakın kuruşa yuvarlar
+    private static double kurusaYuvarla(double tutar) {
+        return Math.round(tutar * 100) / 100.0;
     }
 
     // kart numarasına göre eşitliği kontrol eder
